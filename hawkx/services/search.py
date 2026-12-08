@@ -41,10 +41,8 @@ def interpret(query, today=None):
     return terms, start, end, school_question
 
 
-def search_statement(query='', category='', start=None, end=None, plan=None):
+def search_statement(query='', category='', start=None, end=None):
     terms, natural_start, natural_end, school_question = interpret(query)
-    if plan is not None:
-        terms, natural_start, natural_end, school_question = plan['terms'], plan['start'], plan['end'], plan['school_question']
     if start or end:
         natural_start = natural_end = None
     start, end = start or natural_start, end or natural_end
@@ -52,10 +50,6 @@ def search_statement(query='', category='', start=None, end=None, plan=None):
     scores = []
     if category:
         stmt = stmt.where(Category.slug == category)
-    if plan and plan['record_type']:
-        stmt = stmt.where(SchoolRecord.record_type == plan['record_type'])
-    if plan and plan['weekday']:
-        stmt = stmt.where(SchoolRecord.recurring.is_(True), SchoolRecord.weekdays.contains(plan['weekday']))
     if start:
         stmt = stmt.where(CalendarEntry.ends_on >= start)
     if end:

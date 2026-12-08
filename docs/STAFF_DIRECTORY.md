@@ -46,7 +46,6 @@ Removed staff must be reviewed/unpublished through the existing staff content to
 - `hawkx/routes.py`, `hawkx/templates/staff.html`: paginated staff search and contact cards.
 - `hawkx/templates/home.html`, `base.html`: directory links.
 - `hawkx/templates/search.html`: clickable contact addresses in main search results.
-- `hawkx/services/gemini_search.py`: recognizes staff-email queries as contact searches.
 - `hawkx/static/hillcrest.css`: wraps long email addresses on small screens.
 - `data/staff_contacts.json`: dated official contact snapshot.
 - `tests/test_staff_directory.py`: pagination, deduplication, missing emails,

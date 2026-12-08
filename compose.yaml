@@ -38,8 +38,6 @@ services:
       RATELIMIT_STORAGE_URI: redis://redis:6379/0
       TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost,127.0.0.1}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_FREE_TIER_CONFIRMED: ${GEMINI_FREE_TIER_CONFIRMED:-false}
     depends_on:
       db:
         condition: service_healthy

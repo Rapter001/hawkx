@@ -1,7 +1,7 @@
 import calendar as cal
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
-from flask import Blueprint, render_template, request, abort, current_app
+from flask import Blueprint, render_template, request, abort
 from sqlalchemy import select, or_, text
 from .extensions import db
 from .models import Content, Category, CalendarEntry, Source
@@ -47,15 +47,13 @@ def search(category=''):
     start, end = parse_date('from'), parse_date('to')
     if start and end and end < start:
         abort(400, 'The end date must follow the start date.')
-    plan, ai_status = current_app.extensions['gemini_search'].interpret(query, local_today())
-    stmt, effective_start, effective_end, school_question = search_statement(query, category, start, end, plan=plan)
+    stmt, effective_start, effective_end, school_question = search_statement(query, category, start, end)
     page = db.paginate(stmt, page=request.args.get('page', 1, type=int), per_page=12, error_out=False, max_per_page=12)
     args = request.args.to_dict()
     args.pop('page', None)
     args['category'] = category
     return render_template('search.html', query=query, selected=category, page=page, snippet=snippet, paging_args=args,
-        effective_start=effective_start, effective_end=effective_end, school_question=school_question,
-        ai_status=ai_status, search_plan=plan)
+        effective_start=effective_start, effective_end=effective_end, school_question=school_question)
 
 
 @public.get('/information/<int:content_id>')

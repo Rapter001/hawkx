@@ -154,6 +154,13 @@ scripts/           MySQL integration verification
 
 Events, holidays, closures and schedule changes share a `Content` record with an optional one-to-one `CalendarEntry`. This keeps descriptions, provenance, publication status and search in one place instead of duplicating event data. Add new importer adapters only for reviewed official sources; never expose arbitrary URL fetching through an admin form.
 
-## Gemini search
+## Local search
 
-Main search automatically uses Gemini to interpret questions once its server-side key is configured. Follow [free-tier setup and search behavior](docs/GEMINI_SEARCH.md). No additional dependency or migration is required. Keep billing disabled on the Google project; missing configuration or provider failures use regular search with an explicit status message.
+Search runs directly against MySQL using keyword matching, name/subject/description
+search, category/date filters, and basic date phrases such as today, tomorrow and
+next week. No search queries are sent to an AI provider, and no AI API key is needed.
+Staff contacts remain searchable by name with clickable email addresses.
+
+After deploying this change, rebuild/restart every web container so old workers
+stop making API calls: `docker compose up -d --build web`. Remove unused API keys
+from your hosting secrets as well. No database migration is required.

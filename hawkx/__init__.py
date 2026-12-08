@@ -36,8 +36,6 @@ def create_app(test_config=None):
         REMEMBER_COOKIE_SECURE=production, REMEMBER_COOKIE_HTTPONLY=True,
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8), MAX_CONTENT_LENGTH=1024*1024,
         RATELIMIT_STORAGE_URI=storage,
-        GEMINI_API_KEY=os.getenv('GEMINI_API_KEY', ''),
-        GEMINI_FREE_TIER_CONFIRMED=os.getenv('GEMINI_FREE_TIER_CONFIRMED', '').lower() == 'true',
         TRUSTED_HOSTS=[h.strip() for h in os.getenv('TRUSTED_HOSTS', 'localhost,127.0.0.1').split(',')])
     if test_config:
         app.config.update(test_config)
@@ -51,8 +49,6 @@ def create_app(test_config=None):
     login.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
-    from .services.gemini_search import GeminiSearch
-    app.extensions['gemini_search'] = GeminiSearch(app.config['RATELIMIT_STORAGE_URI'])
     login.login_view = 'admin.login_view'
     from .models import User, Category
     from .routes import public
