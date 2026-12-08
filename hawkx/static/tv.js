@@ -22,7 +22,7 @@ setInterval(async () => {
     const incoming = new DOMParser().parseFromString(await response.text(), 'text/html');
     const main = incoming.querySelector('.tv-main');
     if (!main) throw new Error('Invalid display');
-    // Replace only the display content so fullscreen and pause state survive refresh.
+    // Replace only the display content so the footer and pause state survive refresh.
     document.querySelector('.tv-main').replaceWith(main);
     slides = [...document.querySelectorAll('.tv-slide')];
     current = 0;
@@ -30,7 +30,3 @@ setInterval(async () => {
   }
   catch { document.querySelector('#refresh-status').textContent = 'Offline · showing last loaded information'; }
 }, 300000);
-document.querySelector('#fullscreen').addEventListener('click', async () => {
-  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
-  catch { document.querySelector('#refresh-status').textContent = 'Use your browser’s full screen option'; }
-});

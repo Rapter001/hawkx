@@ -53,7 +53,7 @@ Development automatically creates a random session secret in ignored `instance/.
 - Deterministic date interpretation for today, tomorrow, weekdays, this week, next week, and upcoming. Synonyms include break/recess. This is not a general question-answering AI. Queries about school attendance explicitly avoid interpreting missing notices as proof that school is open.
 - News/announcement/activity browsing, source-linked detail pages, month/list calendar with inclusive end dates and New York times.
 - Admin content creation, editing, deletion, publishing, unpublishing, category management, import review, source synchronization and counts.
-- TV route at `/tv`, rotating announcements every 15 seconds, five-minute refresh, offline status, a live New York clock, pause and fullscreen controls. No staff controls are rendered.
+- TV route at `/tv`, rotating announcements every 15 seconds, five-minute refresh, offline status, a live New York clock, pause control and creator credit. No staff controls are rendered.
 - Password hashing, admin authorization, global CSRF protection, validated HTTPS links, escaped plain-text content, security headers, secure production cookies, trusted-host checking, login rate limits, bounded allowlisted source fetches and no public registration.
 
 ## Official-source integration
