@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="page-shell error-page"><span class="eyebrow dark">HAWK X / {{ error.code }}</span><h1>{{ error.name }}</h1><p>{{ 'Something went wrong. Please try again later.' if error.code == 500 else error.description }}</p><a class="button" href="/">Back to discover →</a></div>{% endblock %}

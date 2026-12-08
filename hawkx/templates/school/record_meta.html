@@ -1,0 +1,18 @@
+{% set record = item.school_record %}
+{% if record %}
+<section class="school-record-meta" aria-label="Structured school information">
+  <div class="record-status"><span class="badge {{ school_state(record,today) }}">{{ school_state(record,today) }}</span>{% if record.warnings %}<span class="badge review">Verification needed</span>{% endif %}<span class="provenance">Supplied school data · last checked {{ record.last_checked or 'not provided' }}</span></div>
+  <dl class="record-facts">
+    {% if record.recurring %}<div><dt>Recurring schedule</dt><dd>{{ record.weekdays.replace(',', ', ') or 'Days not confirmed' }}</dd></div>{% endif %}
+    {% if record.date_or_day %}<div><dt>{{ 'Event date' if record.date_confirmed else 'Original date / day (confirm)' }}</dt><dd>{{ record.starts_on.strftime('%B %d, %Y') if record.date_confirmed else record.date_or_day }}{% if record.date_confirmed and record.ends_on != record.starts_on %} – {{ record.ends_on.strftime('%B %d, %Y') }}{% endif %}</dd></div>{% endif %}
+    {% if record.start_time or record.end_time %}<div><dt>Listed time</dt><dd>{{ record.start_time or 'Start not provided' }}{% if record.end_time %} – {{ record.end_time }}{% endif %}</dd></div>{% endif %}
+    {% if record.teacher %}<div><dt>{{ 'Professor' if record.record_type == 'college_course' else 'Teacher / advisor' }}</dt><dd>{{ record.teacher }}</dd></div>{% endif %}
+    {% if record.location %}<div><dt>Location</dt><dd>{{ record.location }}</dd></div>{% endif %}
+  </dl>
+  <p class="record-details">{{ record.details or 'Additional details were not supplied.' }}</p>
+  {% if record.warnings %}<p class="record-warning">{{ record.warnings }}</p>{% endif %}
+  {% if record.source_status %}<p class="source-status">Source status: {{ record.source_status.replace('_',' ') }}</p>{% endif %}
+  {% if record.record_type == 'contact' %}<div class="contact-links">{% for label,text,href in contact_links(record) %}<a href="{{ href }}">{{ label }}: {{ text }}</a>{% endfor %}</div>{% endif %}
+  {% if valid_web_url(record.source_url) %}<a class="text-link" href="{{ record.source_url }}" rel="noopener noreferrer" target="_blank">Verify with original source ↗</a>{% elif record.source_url %}<p class="muted">Original source value: {{ record.source_url }}</p>{% endif %}
+</section>
+{% endif %}

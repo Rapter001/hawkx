@@ -1,0 +1,11 @@
+.venv/
+.env
+instance/
+__pycache__/
+*.pyc
+.pytest_cache/
+school-source.html
+school-calendar.ics
+school-style.css
+*.log
+test-results/

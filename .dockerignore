@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+instance
+__pycache__
+.pytest_cache
+test-results
+school-source.html
+school-calendar.ics
+school-style.css
+*.log

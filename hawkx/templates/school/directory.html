@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import empty %}
+{% block title %}{{ section_name }} · Hillcrest High School{% endblock %}
+{% block content %}
+<div class="page-shell school-directory">
+  <div class="page-intro"><span class="eyebrow dark">HILLCREST HIGH SCHOOL · STUDENT DIRECTORY</span><h1>{{ section_name }}</h1><p>Find your next activity, get support, and connect with your school.</p></div>
+  <nav class="directory-tabs" aria-label="School information sections"><a href="{{ url_for('school.directory') }}" {% if section == 'all' %}aria-current="page"{% endif %}>Everything</a>{% for slug,info in school_sections.items() %}<a href="{{ url_for('school.directory',section=slug) }}" {% if section == slug %}aria-current="page"{% endif %}>{{ info[1] }}</a>{% endfor %}</nav>
+  <form method="get" class="directory-filter-form">
+    <div class="universal-search light"><label for="directory-search" class="sr-only">Search school records</label><span class="search-icon">⌕</span><input id="directory-search" name="q" value="{{ query }}" maxlength="200" placeholder="Search titles, teachers, subjects, clubs or resources"><button>Search ↗</button></div>
+    <div class="filters">
+      {% if section == 'all' %}<div><label for="type">Category</label><select id="type" name="type"><option value="">All categories</option>{% for key,info in types.items() %}<option value="{{ key }}" {% if kind == key %}selected{% endif %}>{{ info[1] }}</option>{% endfor %}</select></div>{% endif %}
+      <div><label for="weekday">Weekday</label><select id="weekday" name="weekday"><option value="">Any day</option>{% for day in days %}<option {% if weekday == day %}selected{% endif %}>{{ day }}</option>{% endfor %}</select></div>
+      {% if subjects %}<div><label for="subject">Subject</label><select id="subject" name="subject"><option value="">All subjects</option>{% for value in subjects %}<option {% if subject == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>{% endif %}
+      {% if teachers %}<div><label for="teacher">{{ 'Professor' if kind == 'college_course' else 'Teacher / advisor' }}</label><select id="teacher" name="teacher"><option value="">Everyone</option>{% for value in teachers %}<option {% if teacher == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>{% endif %}
+      <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in [('upcoming','Upcoming'),('historical','Historical'),('recurring','Recurring schedule'),('unconfirmed','Needs verification'),('available','Resource / contact'),('cancelled','Cancelled')] %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label for="source_status">Original source status</label><select id="source_status" name="source_status"><option value="">Any source status</option>{% for value in source_statuses %}<option value="{{ value }}" {% if source_status == value %}selected{% endif %}>{{ value.replace('_',' ') }}</option>{% endfor %}</select></div>
+      <button class="outline-button">Apply filters</button><a href="{{ url_for('school.directory',section=section) }}">Reset</a>
+    </div>
+  </form>
+  <div class="result-summary"><strong>{{ total }} record{{ '' if total == 1 else 's' }}</strong><span>Times are listed as supplied · confirm schedules with Hillcrest</span></div>
+  {% if kind in ['tutoring','club','program','college_course'] %}<div class="info-banner">Recurring schedules are not confirmed occurrences. Holidays, term dates, and schedule changes may affect availability.{% if kind == 'college_course' %} The supplied course dates have an unconfirmed year and are not included as upcoming calendar events.{% endif %}</div>{% endif %}
+  <div class="directory-grid">{% for record in records %}{% set item = record.content %}<article class="directory-card"><div class="eyebrow dark">{{ types[record.record_type][1] }}</div><h2><a href="{{ url_for('public.detail',content_id=item.id) }}">{{ record.title }}</a></h2>{% include 'school/record_meta.html' %}</article>{% else %}{{ empty('No matching school records', 'Try another subject, teacher, weekday, or search term. No schedules are invented when information is missing.') }}{% endfor %}</div>
+  {% if pages > 1 %}<nav class="pagination" aria-label="School record pages">{% if page > 1 %}<a class="outline-button" href="{{ url_for('school.directory',section=section,page=page-1,**paging_args) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a class="outline-button" href="{{ url_for('school.directory',section=section,page=page+1,**paging_args) }}">Next →</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#894cb2">
+  <meta name="description" content="Discover news, activities, announcements and important dates at Hillcrest High School.">
+  <title>{% block title %}Hillcrest High School · Where Every Day Counts{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/hillcrest-logo.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='hillcrest.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="nav-wrap">
+  <a class="brand" href="{{ url_for('public.home') }}" aria-label="Hillcrest High School home"><img class="school-logo" src="{{ url_for('static', filename='images/hillcrest-logo.png') }}" width="72" height="72" alt="Hillcrest High School hawk and crest"><span class="school-wordmark">HILLCREST HIGH SCHOOL<small>WHERE EVERY DAY COUNTS</small></span></a>
+  <span class="school-name">HILLCREST HIGH SCHOOL</span>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Menu ☰</button>
+  <nav id="navigation" aria-label="Main navigation">
+    <a {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %} href="{{ url_for('public.home') }}">Discover</a>
+    <a {% if request.path == '/browse/news' %}aria-current="page"{% endif %} href="{{ url_for('public.search', category='news') }}">News</a>
+    <a {% if request.endpoint == 'public.calendar' %}aria-current="page"{% endif %} href="{{ url_for('public.calendar') }}">Calendar</a>
+    <a {% if request.blueprint == 'school' %}aria-current="page"{% endif %} href="{{ url_for('school.directory') }}">Student life</a>
+    <a href="{{ url_for('public.tv') }}" class="tv-link">▣ <span>TV display</span> ↗</a>
+  </nav>
+</div></header>
+<main id="main">{% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer><div><a class="brand small" href="/" aria-label="Hillcrest High School home"><img class="footer-school-logo" src="{{ url_for('static', filename='images/hillcrest-logo.png') }}" alt="Hillcrest High School"></a><span>Where Every Day Counts.</span></div><div><a href="{{ url_for('newsletter.signup') }}">Join the email list</a><a href="{{ url_for('public.sources') }}">Our sources</a><a href="https://www.hillcrestweb.com/" rel="noopener" target="_blank">Hillcrest website ↗</a><a href="{{ url_for('admin.dashboard') }}">Staff access</a></div><p>Built for the Hillcrest community · Queens, New York</p></footer>
+</body></html>
+
