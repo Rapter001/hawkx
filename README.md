@@ -50,7 +50,7 @@ Development automatically creates a random session secret in ignored `instance/.
 - Student email signup at `/email-list`, with consent, validation, duplicate prevention, CSRF and request limits. Staff manage subscriptions at `/admin/email-list`. Email sending is not configured.
 - Responsive Hillcrest purple homepage with the official crest, category shortcuts, latest information, announcements, upcoming dates and days off.
 - Search with title-weighted ranking, case-insensitive partial matching, category/date filters, snippets, and pagination. All searches run against MySQL using portable keyword matching; the former PostgreSQL stemming/index path is no longer used.
-- Deterministic date interpretation for today, tomorrow, weekdays, this week, next week, and upcoming. Synonyms include break/recess. This is not a general question-answering AI. Queries about school attendance explicitly avoid interpreting missing notices as proof that school is open.
+- Deterministic date interpretation for today, tomorrow, weekdays, this week, next week, and upcoming. Synonyms include break/recess. Queries about school attendance explicitly avoid interpreting missing notices as proof that school is open.
 - News/announcement/activity browsing, source-linked detail pages, month/list calendar with inclusive end dates and New York times.
 - Admin content creation, editing, deletion, publishing, unpublishing, category management, import review, source synchronization and counts.
 - TV route at `/tv`, rotating announcements every 15 seconds, five-minute refresh, offline status, a live New York clock, pause control and creator credit. No staff controls are rendered.
@@ -158,9 +158,8 @@ Events, holidays, closures and schedule changes share a `Content` record with an
 
 Search runs directly against MySQL using keyword matching, name/subject/description
 search, category/date filters, and basic date phrases such as today, tomorrow and
-next week. No search queries are sent to an AI provider, and no AI API key is needed.
+next week. Search runs entirely within the application and its database.
 Staff contacts remain searchable by name with clickable email addresses.
 
 After deploying this change, rebuild/restart every web container so old workers
-stop making API calls: `docker compose up -d --build web`. Remove unused API keys
-from your hosting secrets as well. No database migration is required.
+use the current code: `docker compose up -d --build web`. No database migration is required.
