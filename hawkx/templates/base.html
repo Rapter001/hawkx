@@ -25,6 +25,6 @@
   </nav>
 </div></header>
 <main id="main">{% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
-<footer><div><a class="brand small" href="/" aria-label="Hillcrest High School home"><img class="footer-school-logo" src="{{ url_for('static', filename='images/hillcrest-logo.png') }}" alt="Hillcrest High School"></a><span>Where Every Day Counts.</span></div><div><a href="{{ url_for('newsletter.signup') }}">Join the email list</a><a href="{{ url_for('public.sources') }}">Our sources</a><a href="https://www.hillcrestweb.com/" rel="noopener" target="_blank">Hillcrest website ↗</a><a href="{{ url_for('admin.dashboard') }}">Staff access</a></div><p>Built for the Hillcrest community · Queens, New York</p></footer>
+<footer><div><a class="brand small" href="/" aria-label="Hillcrest High School home"><img class="footer-school-logo" src="{{ url_for('static', filename='images/hillcrest-logo.png') }}" alt="Hillcrest High School"></a><span>Where Every Day Counts.</span></div><div><a href="{{ url_for('newsletter.signup') }}">Join the email list</a><a href="{{ url_for('public.staff_directory') }}">Teachers &amp; staff</a><a href="{{ url_for('public.sources') }}">Our sources</a><a href="https://www.hillcrestweb.com/" rel="noopener" target="_blank">Hillcrest website ↗</a><a href="{{ url_for('admin.dashboard') }}">Staff access</a></div><p>Built for the Hillcrest community · Queens, New York</p></footer>
 </body></html>
 

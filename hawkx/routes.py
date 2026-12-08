@@ -87,6 +87,21 @@ def sources():
     return render_template('sources.html', sources=db.session.scalars(select(Source)).all())
 
 
+@public.get('/staff')
+def staff_directory():
+    import re
+    from .services.staff_directory import URL
+    query = request.args.get('q', '').strip()[:200]
+    stmt = select(Content).join(Source).where(Content.status == 'published', Source.url == URL)
+    for token in re.findall(r'[\w@.-]+', query)[:16]:
+        token = token.replace('_', '\\_').replace('%', '\\%')
+        stmt = stmt.where(or_(Content.title.ilike('%'+token+'%', escape='\\'),
+                             Content.description.ilike('%'+token+'%', escape='\\')))
+    page = db.paginate(stmt.order_by(Content.title, Content.id),
+                       page=request.args.get('page', 1, type=int), per_page=24, error_out=False)
+    return render_template('staff.html', page=page, query=query, source_url=URL)
+
+
 @public.get('/tv')
 def tv():
     from itertools import zip_longest

@@ -64,6 +64,8 @@ def create_app(test_config=None):
     from .newsletter import newsletter
     app.register_blueprint(newsletter)
     register_csv_cli(app)
+    from .services.staff_directory import register_staff_cli
+    register_staff_cli(app)
 
     @login.user_loader
     def load_user(user_id):
@@ -131,7 +133,7 @@ def create_app(test_config=None):
         from .models import Source
         from .services.importer import sync_source
         failed = False
-        for source in db.session.scalars(select(Source).where(Source.kind != 'csv')).all():
+        for source in db.session.scalars(select(Source).where(Source.kind.notin_(['csv', 'staff']))).all():
             run = sync_source(source)
             click.echo(f'{source.name}: {run.status}; {run.count} changed; {run.message or ""}')
             failed |= run.status == 'failed'

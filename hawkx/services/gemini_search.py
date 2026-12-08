@@ -104,6 +104,7 @@ class GeminiSearch:
             'Terms are AND groups of OR synonyms; omit filler words and filter words. '
             'Include subjects and teacher names as terms; math synonyms include algebra and geometry. '
             'Use record_type only when clearly requested. College Now is college_course. '
+            'Questions seeking a teacher or staff email use contact; keep the person name as terms, omit email/contact/how/to/reach filler. '
             'For recurring clubs/tutoring/program schedules use weekday and empty dates; '
             'do not invent dated occurrences. For dated events resolve relative dates to ISO YYYY-MM-DD. '
             'Use empty strings for unspecified filters, [] for no keywords. '

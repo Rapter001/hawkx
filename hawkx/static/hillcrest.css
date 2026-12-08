@@ -18,3 +18,5 @@ a:hover{color:#894cb2}a:focus-visible,button:focus-visible,input:focus-visible,s
 .tv-header{flex-wrap:wrap}.tv-live-banner{flex-basis:100%;padding:14px 20px;background:#fff0b8;color:#382546;border-left:6px solid #e6b735;border-radius:8px;overflow-wrap:anywhere}.tv-live-banner[hidden]{display:none}.tv-live-banner strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:5px}.tv-live-banner span{font-size:clamp(17px,1.8vw,30px);line-height:1.3;white-space:pre-wrap}.live-announcement-form{max-width:720px;margin:24px 0}.live-message-preview{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .announcement-schedule{border:1px solid #dbc6e8;border-radius:12px;padding:20px;margin:20px 0}.announcement-schedule[hidden]{display:none}.announcement-schedule legend{padding:0 8px;font-weight:600}.announcement-time-pickers{display:flex;gap:16px;flex-wrap:wrap}.announcement-time-pickers .field{flex:1;min-width:85px}.announcement-time-pickers select{width:100%}
+
+.contact-links a{overflow-wrap:anywhere}

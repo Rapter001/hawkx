@@ -196,6 +196,9 @@ def imports():
 def sync(source_id):
     from .services.importer import sync_source
     source = db.get_or_404(Source, source_id)
+    if source.kind == 'staff':
+        flash('Refresh staff contacts with flask --app wsgi sync-staff-directory --publish.', 'success')
+        return redirect(url_for('admin.imports'))
     if source.kind == 'csv':
         flash('Update the CSV with the import-school-data CLI. Website synchronization does not overwrite supplied records.', 'success')
         return redirect(url_for('admin.imports'))
