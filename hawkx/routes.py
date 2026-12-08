@@ -89,11 +89,52 @@ def sources():
 
 @public.get('/tv')
 def tv():
-    notices = db.session.scalars(select(Content).where(Content.status == 'published', Content.important.is_(True)).order_by(Content.published_at.desc()).limit(8)).all()
-    return render_template('tv.html', events=upcoming(4), holidays=upcoming(2, True), notices=notices)
+    from itertools import zip_longest
+    from .models import SchoolRecord
+    from .services.school_data import display_state
+    today = local_today()
+    current = select(Content).join(Category).outerjoin(CalendarEntry).where(
+        Content.status == 'published', Category.slug != 'announcements',
+        or_(CalendarEntry.id.is_(None), CalendarEntry.ends_on >= today))
+    def eligible(items):
+        return [item for item in items if not item.school_record or
+                display_state(item.school_record, today) not in ('historical', 'cancelled')]
+    news = eligible(db.session.scalars(current.where(Category.slug == 'news').order_by(Content.published_at.desc(), Content.id.desc()).limit(16)).all())
+    events = eligible(db.session.scalars(current.where(CalendarEntry.id.is_not(None)).order_by(CalendarEntry.starts_on, Content.id).limit(24)).all())
+    activities = eligible(db.session.scalars(current.join(SchoolRecord).where(
+        SchoolRecord.record_type.in_(['club', 'program', 'tutoring', 'college_course'])).order_by(SchoolRecord.title)).all())[:40]
+    # Interleave news, dates and activities; announcements use the separate live banner.
+    slides, seen = [], set()
+    groups = [[(label, item) for item in items] for label, items in
+              [('UPCOMING EVENT', events), ('SCHOOL NEWS', news),
+               ('AFTER SCHOOL', activities)]]
+    for group in zip_longest(*groups):
+        for entry in group:
+            if entry and entry[1].id not in seen:
+                slides.append(entry)
+                seen.add(entry[1].id)
+    slides = slides[:9]  # Three readable pages, three updates each.
+    pages = [slides[i:i + 3] for i in range(0, len(slides), 3)]
+    return render_template('tv.html', update_pages=pages)
 
 
 @public.get('/health')
 def health():
     db.session.execute(text('SELECT 1'))
     return {'status': 'ok'}
+
+
+@public.get('/tv/announcement')
+def tv_announcement():
+    from datetime import timezone
+    from flask import jsonify
+    from .models import utcnow
+    from .services.live_announcements import current_announcement
+    item = current_announcement()
+    response = jsonify(announcement={
+        'id': item.id, 'message': item.message,
+        'expires_at': item.expires_at.replace(tzinfo=timezone.utc).isoformat() if item.expires_at else None,
+        'remaining_seconds': max(0, (item.expires_at.replace(tzinfo=timezone.utc) - utcnow()).total_seconds()) if item.expires_at else None,
+    } if item else None)
+    response.headers['Cache-Control'] = 'no-store, max-age=0'
+    return response

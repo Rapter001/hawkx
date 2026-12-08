@@ -1,0 +1,13 @@
+{% extends 'admin/layout.html' %}{% from 'macros.html' import fields %}
+{% block admin_content %}
+<div class="section-heading"><h1>Live TV announcement</h1></div>
+<p>Publish a banner to every connected TV display. It updates within about 5 seconds and stays live until you clear it or its scheduled end time arrives. Publishing replaces the current banner.</p>
+{% if announcement %}<section class="info-banner"><strong>Currently live</strong><p class="live-message-preview">{{ announcement.message }}</p><p>{% if announcement.expires_at %}Scheduled clearing: {{ expires_local.strftime('%b %d, %Y at %I:%M %p %Z') }} (New York). {% else %}Stays live until an administrator clears or replaces it.{% endif %}</p><form method="post" action="{{ url_for('admin.clear_live_announcement') }}">{{ clear_form.hidden_tag() }}<button class="outline-button">Clear banner from all screens</button></form></section>{% else %}<p class="info-banner">No announcement is currently live.</p>{% endif %}
+{% macro input_field(field) %}<div class="field">{{ field.label }}{{ field() }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endmacro %}
+<form class="live-announcement-form" method="post">
+{{ form.hidden_tag() }}{{ input_field(form.message) }}{{ input_field(form.expiry_mode) }}
+<fieldset class="announcement-schedule" id="announcement-schedule"><legend>When to clear · New York time</legend>
+{{ input_field(form.clear_date) }}<div class="announcement-time-pickers">{{ input_field(form.clear_hour) }}{{ input_field(form.clear_minute) }}{{ input_field(form.clear_period) }}</div>
+</fieldset>{{ form.submit(class_='button') }}</form>
+<p class="muted">Messages appear publicly on TV screens. Use plain text, up to 300 characters. Screens opened before this feature was deployed need one reload to enable live banners.</p>
+{% endblock %}

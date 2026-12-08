@@ -57,3 +57,41 @@ class EmailSignupForm(FlaskForm):
                        validators=[DataRequired(), Length(max=254), Email(check_deliverability=False)])
     consent = BooleanField('I want to join the HAWK X email list for Hillcrest school updates.', validators=[DataRequired(message='Please confirm that you want to join the email list.')])
     submit = SubmitField('Join the email list')
+
+
+class LiveAnnouncementForm(FlaskForm):
+    message = TextAreaField('Announcement', filters=[lambda value: value.strip() if value else value],
+                            validators=[DataRequired(), Length(max=300)], render_kw={'maxlength': 300, 'rows': 3})
+    expiry_mode = SelectField('Clear announcement', choices=[('manual', 'Keep live until cleared'), ('scheduled', 'At a specific date and time')], default='manual')
+    clear_date = DateField('Clear on', validators=[Optional()])
+    clear_hour = SelectField('Hour', choices=[(str(h), str(h)) for h in range(1, 13)], default='12')
+    clear_minute = SelectField('Minute', choices=[(str(m), f'{m:02d}') for m in range(60)], default='0')
+    clear_period = SelectField('AM / PM', choices=[('AM', 'AM'), ('PM', 'PM')], default='PM')
+    submit = SubmitField('Publish to all TV screens')
+
+    def validate(self, extra_validators=None):
+        valid = super().validate(extra_validators)
+        if self.expiry_mode.data != 'scheduled':
+            return valid
+        if not self.clear_date.data:
+            if not self.clear_date.errors:
+                self.clear_date.errors.append('Choose a clearing date.')
+            return False
+        if not valid:
+            return False
+        from datetime import datetime, time, timezone
+        from zoneinfo import ZoneInfo
+        hour = int(self.clear_hour.data) % 12 + (12 if self.clear_period.data == 'PM' else 0)
+        local = datetime.combine(self.clear_date.data, time(hour, int(self.clear_minute.data)))
+        zone = ZoneInfo('America/New_York')
+        candidates = {local.replace(tzinfo=zone, fold=fold).astimezone(timezone.utc)
+                      for fold in (0, 1)
+                      if local.replace(tzinfo=zone, fold=fold).astimezone(timezone.utc).astimezone(zone).replace(tzinfo=None) == local}
+        if len(candidates) != 1:
+            self.clear_date.errors.append('That time is skipped or repeated by daylight saving time. Choose another time.')
+            return False
+        self.expires_utc = candidates.pop()
+        if self.expires_utc <= datetime.now(timezone.utc):
+            self.clear_date.errors.append('Choose a future date and time.')
+            return False
+        return True

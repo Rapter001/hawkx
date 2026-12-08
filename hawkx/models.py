@@ -133,3 +133,12 @@ class EmailSubscriber(db.Model):
     email = db.Column(db.String(254), nullable=False, unique=True)
     joined_at = db.Column(timestamp_type(), nullable=False, default=utcnow)
     consent_version = db.Column(db.String(40), nullable=False, default='school-updates-v1')
+
+
+class LiveAnnouncement(db.Model):
+    """Append-only publication/clear history; newest action controls every TV."""
+    id = db.Column(db.Integer, primary_key=True)
+    message = db.Column(db.String(300), nullable=False)
+    created_at = db.Column(timestamp_type(), nullable=False, default=utcnow)
+    expires_at = db.Column(timestamp_type())
+    author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)

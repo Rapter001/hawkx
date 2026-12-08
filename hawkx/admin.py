@@ -6,8 +6,8 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from .extensions import db, limiter
-from .models import Content, CalendarEntry, Category, Source, SyncRun, User
-from .forms import LoginForm, ContentForm, CategoryForm, ActionForm
+from .models import Content, CalendarEntry, Category, Source, SyncRun, User, LiveAnnouncement, utcnow
+from .forms import LoginForm, ContentForm, CategoryForm, ActionForm, LiveAnnouncementForm
 
 admin = Blueprint('admin', __name__, url_prefix='/admin')
 DUMMY_HASH = generate_password_hash('timing-only-not-an-account-password')
@@ -59,6 +59,36 @@ def dashboard():
     page = db.paginate(stmt, page=request.args.get('page', 1, type=int), per_page=20, error_out=False)
     counts = dict(db.session.execute(select(Content.status, func.count(Content.id)).group_by(Content.status)).all())
     return render_template('admin/dashboard.html', page=page, counts=counts, status=status, action=ActionForm())
+
+
+@admin.route('/live-announcement', methods=['GET', 'POST'])
+@admin_required
+def live_announcement():
+    from datetime import timezone
+    from zoneinfo import ZoneInfo
+    from .services.live_announcements import current_announcement
+    form = LiveAnnouncementForm()
+    if form.validate_on_submit():
+        db.session.add(LiveAnnouncement(message=form.message.data, author_id=current_user.id,
+                                       expires_at=form.expires_utc if form.expiry_mode.data == 'scheduled' else None))
+        db.session.commit()
+        flash('Announcement published. Connected TV screens update within about 5 seconds.', 'success')
+        return redirect(url_for('admin.live_announcement'), code=303)
+    announcement = current_announcement()
+    expires_local = announcement.expires_at.replace(tzinfo=timezone.utc).astimezone(ZoneInfo('America/New_York')) if announcement and announcement.expires_at else None
+    return render_template('admin/live_announcement.html', form=form, clear_form=ActionForm(),
+                           announcement=announcement, expires_local=expires_local), 400 if request.method == 'POST' else 200
+
+
+@admin.post('/live-announcement/clear')
+@admin_required
+def clear_live_announcement():
+    if not ActionForm().validate_on_submit():
+        abort(400)
+    db.session.add(LiveAnnouncement(message='', author_id=current_user.id, expires_at=utcnow()))
+    db.session.commit()
+    flash('Live announcement cleared from connected TV screens.', 'success')
+    return redirect(url_for('admin.live_announcement'), code=303)
 
 
 @admin.route('/content/new', methods=['GET', 'POST'])

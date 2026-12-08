@@ -16,3 +16,15 @@ document.querySelectorAll('button[data-loading]').forEach(button => button.form.
   button.disabled = true;
   button.textContent = button.dataset.loading;
 }));
+
+const expiryMode = document.querySelector('.live-announcement-form #expiry_mode');
+const announcementSchedule = document.querySelector('#announcement-schedule');
+if (expiryMode && announcementSchedule) {
+  const updateSchedule = () => {
+    const scheduled = expiryMode.value === 'scheduled';
+    announcementSchedule.hidden = !scheduled;
+    document.querySelector('#clear_date').required = scheduled;
+  };
+  expiryMode.addEventListener('change', updateSchedule);
+  updateSchedule();
+}

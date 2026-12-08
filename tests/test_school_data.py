@@ -164,3 +164,48 @@ def test_branding_and_pagination(school_app):
     assert b'Where Every Day Counts.' in home
     assert b'images/hillcrest-logo.png' in home
     assert b'Page 2 of 2' in client.get('/school/clubs?page=2').data
+
+
+def test_tv_rotates_school_topics_and_excludes_stale_items(school_app, monkeypatch):
+    monkeypatch.setattr('hawkx.routes.local_today', lambda: date(2026, 12, 7))
+    with school_app.app_context():
+        news_category = db.session.scalar(select(Category).where(Category.slug == 'news'))
+        events_category = db.session.scalar(select(Category).where(Category.slug == 'events'))
+        announcements_category = db.session.scalar(select(Category).where(Category.slug == 'announcements'))
+        db.session.add_all([
+            Content(title='Cancelled meeting notice', description='Meeting cancelled.', category=announcements_category, status='published', important=True),
+            Content(title='Published school news', description='A school update.', category=news_category, status='published'),
+            Content(title='Hidden draft news', description='Not published.', category=news_category, status='draft'),
+            Content(title='Future school event', description='Event details.', category=events_category, status='published', event=CalendarEntry(starts_on=date(2026,12,9), ends_on=date(2026,12,9))),
+            Content(title='Expired important event', description='Past details.', category=events_category, status='published', important=True, event=CalendarEntry(starts_on=date(2025,1,1), ends_on=date(2025,1,1))),
+        ])
+        db.session.commit()
+    response = school_app.test_client().get('/tv')
+    assert response.status_code == 200
+    for text in [b'UPCOMING EVENT', b'SCHOOL NEWS', b'AFTER SCHOOL', b'Published school news', b'Future school event', b'Created By Rajendra Singh']:
+        assert text in response.data
+    for text in [b'Hidden draft news', b'Cancelled meeting notice', b'Expired important event', b'UPCOMING DAYS OFF', b'id="fullscreen"', b'Recurring schedule', b'Last checked', b'pause-rotation']:
+        assert text not in response.data
+
+    from bs4 import BeautifulSoup
+    page = BeautifulSoup(response.data, 'html.parser')
+    left = page.select_one('.tv-feature')
+    right = page.select_one('.tv-upcoming')
+    assert not left.select('.tv-slide')
+    assert 'Where Every Day Counts.' in left.get_text()
+    assert 'Published school news' not in left.get_text()
+    assert 'Published school news' in right.get_text()
+    assert 'Future school event' in right.get_text()
+    assert right.select('.tv-slide')
+
+    pages = right.select('.tv-list-page')
+    assert len(pages) == 3
+    assert all(1 <= len(p.select('.tv-update-row')) <= 3 for p in pages)
+    assert not pages[0].has_attr('hidden')
+    assert all(p.has_attr('hidden') for p in pages[1:])
+    assert 'Wed, Dec 09, 2026' in right.get_text()
+    assert len(right.select('.tv-update-row')) > 8
+
+    assert b'Updates rotate every' not in response.data
+    assert b'Information refreshes every' not in response.data
+    assert b'Updated now' not in response.data
